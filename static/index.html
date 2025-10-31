@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Terms Analyzer</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      padding: 40px;
+      background: #f7f7f7;
+    }
+    h1 { color: #333; }
+    .container {
+      background: white;
+      padding: 20px;
+      border-radius: 8px;
+      width: 450px;
+      box-shadow: 0 0 10px rgba(0,0,0,0.1);
+    }
+    textarea, input[type="file"] {
+      width: 100%;
+      margin-top: 10px;
+      margin-bottom: 20px;
+    }
+    button {
+      background: #007bff;
+      border: none;
+      padding: 10px 15px;
+      color: white;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+    button:hover { background: #0056b3; }
+    pre {
+      background: #f1f1f1;
+      padding: 10px;
+      border-radius: 5px;
+      white-space: pre-wrap;
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <h1>Terms Analyzer</h1>
+
+  <h3>Analyze Text</h3>
+  <textarea id="textInput" rows="6" placeholder="Paste your contract text here..."></textarea>
+  <button onclick="analyzeText()">Analyze</button>
+
+  <h3>Or Upload a File</h3>
+  <input type="file" id="fileInput" />
+  <button onclick="analyzeFile()">Upload & Analyze</button>
+
+  <h3>Results:</h3>
+  <pre id="output"></pre>
+
+</div>
+
+<script>
+async function analyzeText() {
+  const text = document.getElementById("textInput").value;
+  const res = await fetch("/api/get_clauses", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ text })
+  });
+  const data = await res.json();
+  document.getElementById("output").textContent = JSON.stringify(data, null, 2);
+}
+
+async function analyzeFile() {
+  const file = document.getElementById("fileInput").files[0];
+  const formData = new FormData();
+  formData.append("file", file);
+  const res = await fetch("/api/get_clauses_file", {
+    method: "POST",
+    body: formData
+  });
+  const data = await res.json();
+  document.getElementById("output").textContent = JSON.stringify(data, null, 2);
+}
+</script>
+
+</body>
+</html>
